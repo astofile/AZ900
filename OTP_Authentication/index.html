@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email OTP Login | Appwrite</title>
+
+<script src="https://cdn.jsdelivr.net/npm/appwrite@14.0.1"></script>
+
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+  }
+
+  body {
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+
+  .card {
+    width: 350px;
+    padding: 30px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+    text-align: center;
+    color: #fff;
+    animation: fadeIn 0.6s ease;
+  }
+
+  h2 {
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #ffce00;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #ffc107;
+    transform: scale(1.03);
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .msg {
+    margin-top: 15px;
+    font-size: 14px;
+  }
+
+  .success {
+    color: #00ffb3;
+  }
+
+  .error {
+    color: #ff8080;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>🔐 Email OTP Login</h2>
+
+  <div id="emailBox">
+    <input type="email" id="email" placeholder="Enter your email">
+    <button onclick="sendOTP()">Send OTP</button>
+  </div>
+
+  <div id="otpBox" class="hidden">
+    <input type="text" id="otp" placeholder="Enter 6-digit OTP">
+    <button onclick="verifyOTP()">Verify OTP</button>
+  </div>
+
+  <div class="msg" id="message"></div>
+</div>
+
+<script>
+  const client = new Appwrite.Client();
+  const account = new Appwrite.Account(client);
+
+  client
+    .setEndpoint('https://fra.cloud.appwrite.io/v1')
+    .setProject('695a78ad00124f6b2c6b'); // 🔴 replace with your project ID
+
+  let userId = null;
+
+  async function sendOTP() {
+    const email = document.getElementById("email").value;
+    const msg = document.getElementById("message");
+
+    if (!email) {
+      msg.innerText = "❌ Please enter email";
+      msg.className = "msg error";
+      return;
+    }
+
+    try {
+      userId = Appwrite.ID.unique();
+      await account.createEmailToken(userId, email);
+
+      document.getElementById("emailBox").classList.add("hidden");
+      document.getElementById("otpBox").classList.remove("hidden");
+
+      msg.innerText = "📩 OTP sent to your email";
+      msg.className = "msg success";
+    } catch (err) {
+      msg.innerText = err.message;
+      msg.className = "msg error";
+    }
+  }
+
+  async function verifyOTP() {
+    const otp = document.getElementById("otp").value;
+    const msg = document.getElementById("message");
+
+    try {
+      await account.createSession(userId, otp);
+      msg.innerText = "✅ Login successful! Redirecting...";
+      msg.className = "msg success";
+
+      // Redirect to landing page
+      setTimeout(() => {
+        window.location.href = "landing.html";
+      }, 1500);
+
+    } catch (err) {
+      msg.innerText = "❌ Invalid OTP";
+      msg.className = "msg error";
+    }
+  }
+</script>
+
+</body>
+</html>

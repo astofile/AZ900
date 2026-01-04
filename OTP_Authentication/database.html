@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Registration</title>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@13.0.1"></script>
+</head>
+<body>
+
+<h2>Student Registration</h2>
+
+<form id="studentForm">
+  <input type="text" id="Name" placeholder="Enter Name" required><br><br>
+  <input type="email" id="Email" placeholder="Enter Email" required><br><br>
+  <input type="number" id="Rollno" placeholder="Enter Roll Number" required><br><br>
+  <button type="submit">Submit</button>
+</form>
+
+<script>
+  // ✅ Destructure Appwrite SDK (IMPORTANT)
+  const { Client, Databases, ID } = Appwrite;
+
+  // 1. Configure Appwrite Client
+  const client = new Client()
+    .setEndpoint('https://fra.cloud.appwrite.io/v1')
+    .setProject('695a78ad00124f6b2c6b'); // your Project ID
+
+  const databases = new Databases(client);
+
+  // 2. Handle form submission
+  document.getElementById("studentForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const Name = document.getElementById("Name").value;
+    const Email = document.getElementById("Email").value;
+   const Roll = document.getElementById("Rollno").value;
+
+
+    try {
+      const response = await databases.createDocument(
+        'stdinfo',   // ✅ DATABASE ID (not name)
+        'student-information', // ❗ REAL collection ID, not collection name
+        ID.unique(),
+        {
+          Name,
+          Email,
+          Roll
+        }
+      );
+
+      alert("Data stored successfully!");
+      console.log(response);
+
+    } catch (error) {
+      alert("Error storing data");
+      console.error(error);
+    }
+  });
+</script>
+
+</body>
+</html>
